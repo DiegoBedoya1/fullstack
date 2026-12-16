@@ -13,6 +13,7 @@ public interface UsuarioMapper {
     @Mappings({
             @Mapping(source = "nombre", target = "name"),
             @Mapping(source = "correo", target = "email"),
+            @Mapping(target = "contrasenia", ignore = true),
             @Mapping(source = "rol", target = "role")
     })
     User toUser(Usuario usuario);
