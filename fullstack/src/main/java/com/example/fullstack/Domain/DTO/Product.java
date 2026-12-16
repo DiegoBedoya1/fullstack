@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class Product {
 
+    private Long id;
+
     @NotBlank(message = "el nombre es obligatorio")
     @Size( max = 155 ,message = "el nombre no puede sobrepasar de 155 caracteres")
     private String name;

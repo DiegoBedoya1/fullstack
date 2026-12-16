@@ -2,6 +2,9 @@ package com.example.fullstack.Persistance.Mapper;
 
 import com.example.fullstack.Domain.DTO.Product;
 import com.example.fullstack.Persistance.Entity.Producto;
+
+import java.util.List;
+
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -19,4 +22,7 @@ public interface ProductoMapper {
 
     @InheritInverseConfiguration
     Producto toProducto(Product product);
+
+    List<Product> toProducts(List<Producto> productos);
+    List<Producto> toProductos(List<Product> products);
 }

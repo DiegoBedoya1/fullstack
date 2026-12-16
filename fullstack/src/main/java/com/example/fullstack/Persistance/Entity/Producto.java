@@ -30,6 +30,6 @@ public class Producto {
     @Column(name = "precio", nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
 
-    @Column(name = "stok", nullable = false)
+    @Column(name = "stock", nullable = false)
     private Integer stock;
 }
