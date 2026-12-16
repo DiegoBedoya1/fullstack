@@ -5,66 +5,49 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class JWTFilter extends OncePerRequestFilter {
 
     private final JWTService jwt;
+    private final UserDetailsService userDetailsService;
 
     @Override
-    protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
-        String header = request.getHeader("Authorization");
-        if (header == null || !header.startsWith("Bearer ")) {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        System.out.println("========== JWT FILTER ==========");
+        System.out.println("URI: " + request.getRequestURI());
+        System.out.println("METHOD: " + request.getMethod());
+        System.out.println("AUTH: " + request.getHeader("Authorization"));
+
+        String authHeader = request.getHeader("Authorization");
+        if(authHeader == null || !authHeader.startsWith("Bearer ")){
+            System.out.println("SIN TOKEN: CONTINUANDO...");
             filterChain.doFilter(request, response);
             return;
         }
-        String token = header.substring(7);
-        if (jwt.isTokenExpired(token) && !jwt.canTokenBeRenewed(token)) {
-            filterChain.doFilter(request, response);
-            return;
+        String token = authHeader.substring(7);
+        String correo = jwt.extractUsername(token);
+        if(correo != null &&
+                SecurityContextHolder.getContext().getAuthentication() == null){
+            UserDetails userDetails = userDetailsService.loadUserByUsername(correo);
+            if(jwt.isTokenValid(token,userDetails)){
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            }
         }
-        String username = jwt.getUsername(token);
-        if (username == null || SecurityContextHolder.getContext().getAuthentication() != null) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-       /* UserDetails userDetails = User.withDefaultPasswordEncoder()
-                .username(username)
-                .password("password")
-                .roles("USER")
-                .build();*/
-        List<String> authorities = jwt.getAuthorities(token);
-
-        UserDetails userDetails = User.withUsername(username)
-                .password("password")
-                .authorities(authorities.toArray(new String[0]))
-                .build();
-
-        if (jwt.isTokenExpired(token) && jwt.canTokenBeRenewed(token)) {
-            String renewedToken = jwt.renewToken(token, userDetails);
-            response.setHeader("Authorization", "Bearer " + renewedToken);
-        }
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                userDetails,
-                null,
-                userDetails.getAuthorities()
-        );
-        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(request,response);
     }
 }

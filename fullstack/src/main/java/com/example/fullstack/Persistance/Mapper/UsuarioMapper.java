@@ -19,5 +19,6 @@ public interface UsuarioMapper {
     User toUser(Usuario usuario);
 
     @InheritInverseConfiguration
+    @Mapping(source = "password", target = "contrasenia")
     Usuario toUsuario(User user);
 }

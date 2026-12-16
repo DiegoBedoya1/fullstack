@@ -16,6 +16,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class User {
 
+    private Long id;
+
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 100, message = "El nombre no puede ser mas de 100 caracteres")
     private String name;
