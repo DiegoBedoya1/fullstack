@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -22,7 +24,7 @@ public class Product {
 
     @NotNull(message = "el precio es obligatorio")
     @DecimalMin(value = "0.0", message = "El precio no puede ser negativo")
-    private Double price;
+    private BigDecimal price;
 
     @NotNull(message = "El stock es obligatorio")
     @Min(value = 0, message = "El stock no puede ser negativo")
